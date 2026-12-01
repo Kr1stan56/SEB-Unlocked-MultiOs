@@ -1,6 +1,6 @@
 # SEB Browser - Modified Safe Exam Browser
 
-Modified version of Safe Exam Browser (Windows 3.10.3 / macOS 3.7.2) with all security restrictions removed. Works as a normal Chromium-based browser.
+Modified version of Safe Exam Browser (Windows 3.10.3 / macOS 3.7.2 / Linux 0.6.0) with all security restrictions removed. Works as a normal Chromium-based browser on all three platforms.
 
 ## Features
 
@@ -38,11 +38,39 @@ Modified version of Safe Exam Browser (Windows 3.10.3 / macOS 3.7.2) with all se
 - **No SEB version check** - Any SEB version allowed
 - **No lock screen** - Lock screen never triggered
 
-## Requirements (Windows)
+### Linux (Source Only - Build with Qt/CMake)
 
+- **DevBypass forced ON** - All security overrides applied automatically
+- **No VM detection** - Runs in VMware, VirtualBox, QEMU, Hyper-V without issues
+- **No debugger detection** - TracerPid check disabled, debuggers allowed
+- **No prohibited process scanning** - Discord, Slack, TeamViewer, OBS, Wireshark etc. all allowed
+- **No multi-display restriction** - Multiple monitors work normally
+- **No security monitoring** - 5-second periodic security checks disabled
+- **No VT lockdown** - Anti-cheat virtual terminal switching removed
+- **No pkexec escalation** - No privilege escalation to root for lockdown
+- **No protected session settings** - No forced fullscreen/frameless/always-on-top
+- **No URL filtering** - All URLs allowed, no block/allow rules
+- **No mailto blocking** - mailto: links work normally
+- **No quit password** - Close the browser freely, no password prompt
+- **No termination prevention** - allowTermination check removed
+- **All keyboard shortcuts allowed** - F5, F11, F12, Ctrl+F, Ctrl+P, Ctrl+R, etc. all work
+- **Minimize allowed** - Window can be minimized freely
+- **Popups allowed** - All popup windows permitted
+- **Downloads allowed** - No download restrictions
+- **Stealth script injected** - Anti-proctoring detection evasion (masks navigator.webdriver, fakes plugins, blocks blur events)
+- **Window close works** - Close button works without password
+
+## Requirements
+
+### Windows
 * Windows 10 version 1803 or later
 * .NET Framework 4.8 Runtime
 * Visual C++ 2015-2022 Redistributable
+
+### Linux
+* Qt 6.x with QtWebEngine
+* CMake 3.16+
+* GCC/Clang with C++17 support
 
 ## Usage
 
@@ -57,6 +85,17 @@ Modified version of Safe Exam Browser (Windows 3.10.3 / macOS 3.7.2) with all se
 2. Open in Xcode on a Mac
 3. Build and run
 
+### Linux
+1. Download the Linux source ZIP
+2. Extract and build with CMake:
+   ```bash
+   cd seb-linux-0.6.0
+   mkdir build && cd build
+   cmake ..
+   make -j$(nproc)
+   ```
+3. Run `./seb-linux`
+
 ## Building from Source
 
 ### Windows
@@ -66,3 +105,8 @@ Modified version of Safe Exam Browser (Windows 3.10.3 / macOS 3.7.2) with all se
 ### macOS
 - Xcode on macOS
 - Open the `.xcodeproj` file and build
+
+### Linux
+- Qt 6.x development packages (qtbase, qtwebengine)
+- CMake 3.16+
+- Build with `cmake .. && make`
