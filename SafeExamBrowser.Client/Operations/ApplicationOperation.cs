@@ -82,16 +82,24 @@ namespace SafeExamBrowser.Client.Operations
 
 		private OperationResult InitializeApplications()
 		{
-			var initialization = monitor.Initialize(Context.Settings.Applications);
 			var result = OperationResult.Success;
 
-			if (initialization.FailedAutoTerminations.Any())
+			if (!Context.SecurityBypassed)
 			{
-				result = HandleAutoTerminationFailure(initialization.FailedAutoTerminations);
+				var initialization = monitor.Initialize(Context.Settings.Applications);
+
+				if (initialization.FailedAutoTerminations.Any())
+				{
+					result = HandleAutoTerminationFailure(initialization.FailedAutoTerminations);
+				}
+				else if (initialization.RunningApplications.Any())
+				{
+					result = TryTerminate(initialization.RunningApplications);
+				}
 			}
-			else if (initialization.RunningApplications.Any())
+			else
 			{
-				result = TryTerminate(initialization.RunningApplications);
+				logger.Info("Security bypassed - skipping blacklist enforcement, not terminating running applications.");
 			}
 
 			if (result == OperationResult.Success)
@@ -151,6 +159,12 @@ namespace SafeExamBrowser.Client.Operations
 
 		private void StartMonitor()
 		{
+			if (Context.SecurityBypassed)
+			{
+				logger.Info("Security bypassed - not starting application monitor.");
+				return;
+			}
+
 			if (Context.Settings.Security.KioskMode != KioskMode.None)
 			{
 				monitor.Start();

@@ -42,5 +42,15 @@ namespace SafeExamBrowser.WindowsApi.Contracts
 		/// Gracefully terminates the Windows explorer shell, if it is running.
 		/// </summary>
 		void Terminate();
+
+		/// <summary>
+		/// Disables touchpad gestures for virtual desktop switching.
+		/// </summary>
+		void DisableVirtualDesktopGestures();
+
+		/// <summary>
+		/// Restores touchpad gestures for virtual desktop switching.
+		/// </summary>
+		void RestoreVirtualDesktopGestures();
 	}
 }

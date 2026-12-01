@@ -13,6 +13,7 @@ using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading;
+using Microsoft.Win32;
 using SafeExamBrowser.Logging.Contracts;
 using SafeExamBrowser.WindowsApi.Contracts;
 using SafeExamBrowser.WindowsApi.Types;
@@ -30,9 +31,12 @@ namespace SafeExamBrowser.WindowsApi
 		[DllImport("user32.dll")]
 		private static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
 
+		private const string TOUCHPAD_REG_KEY = @"Software\Microsoft\Windows\CurrentVersion\PrecisionTouchPad";
 		private ILogger logger;
 		private INativeMethods nativeMethods;
 		private IList<Window> minimizedWindows = new List<Window>();
+		private int? originalThreeFingerSlide;
+		private int? originalFourFingerSlide;
 
 		public ExplorerShell(ILogger logger, INativeMethods nativeMethods)
 		{
@@ -177,6 +181,65 @@ namespace SafeExamBrowser.WindowsApi
 			else
 			{
 				logger.Info("The explorer shell seems to already be terminated.");
+			}
+		}
+
+		public void DisableVirtualDesktopGestures()
+		{
+			try
+			{
+				using (var key = Registry.CurrentUser.OpenSubKey(TOUCHPAD_REG_KEY, true))
+				{
+					if (key != null)
+					{
+						originalThreeFingerSlide = key.GetValue("ThreeFingerSlideEnabled") as int?;
+						originalFourFingerSlide = key.GetValue("FourFingerSlideEnabled") as int?;
+
+						key.SetValue("ThreeFingerSlideEnabled", 0, RegistryValueKind.DWord);
+						key.SetValue("FourFingerSlideEnabled", 0, RegistryValueKind.DWord);
+						logger.Info("Disabled touchpad virtual desktop switching gestures.");
+					}
+				}
+			}
+			catch (Exception e)
+			{
+				logger.Warn($"Could not disable touchpad gestures: {e.Message}");
+			}
+		}
+
+		public void RestoreVirtualDesktopGestures()
+		{
+			try
+			{
+				using (var key = Registry.CurrentUser.OpenSubKey(TOUCHPAD_REG_KEY, true))
+				{
+					if (key != null)
+					{
+						if (originalThreeFingerSlide.HasValue)
+						{
+							key.SetValue("ThreeFingerSlideEnabled", originalThreeFingerSlide.Value, RegistryValueKind.DWord);
+						}
+						else
+						{
+							key.SetValue("ThreeFingerSlideEnabled", 1, RegistryValueKind.DWord);
+						}
+
+						if (originalFourFingerSlide.HasValue)
+						{
+							key.SetValue("FourFingerSlideEnabled", originalFourFingerSlide.Value, RegistryValueKind.DWord);
+						}
+						else
+						{
+							key.SetValue("FourFingerSlideEnabled", 1, RegistryValueKind.DWord);
+						}
+
+						logger.Info("Restored touchpad virtual desktop switching gestures.");
+					}
+				}
+			}
+			catch (Exception e)
+			{
+				logger.Warn($"Could not restore touchpad gestures: {e.Message}");
 			}
 		}
 

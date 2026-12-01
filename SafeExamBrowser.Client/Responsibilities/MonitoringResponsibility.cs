@@ -126,6 +126,7 @@ namespace SafeExamBrowser.Client.Responsibilities
 		{
 			DisableKioskMonitoring();
 			explorerShell.RestoreTaskbar();
+			explorerShell.RestoreVirtualDesktopGestures();
 		}
 
 		private void EnableKioskMonitoring()
@@ -154,6 +155,7 @@ namespace SafeExamBrowser.Client.Responsibilities
 			{
 				Logger.Warn("*** PANIC BUTTON: Switching to KIOSK MODE ***");
 				explorerShell.HideTaskbar();
+				explorerShell.DisableVirtualDesktopGestures();
 				Context.KeyboardInterceptor?.Start();
 				EnableKioskMonitoring();
 			}
@@ -162,6 +164,7 @@ namespace SafeExamBrowser.Client.Responsibilities
 				Logger.Info("*** PANIC BUTTON: Switching to OPEN MODE ***");
 				Context.KeyboardInterceptor?.Stop();
 				explorerShell.RestoreTaskbar();
+				explorerShell.RestoreVirtualDesktopGestures();
 				DisableKioskMonitoring();
 			}
 		}
