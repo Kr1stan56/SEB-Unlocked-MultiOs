@@ -110,6 +110,8 @@ namespace SafeExamBrowser.Client.Responsibilities
 
 		private void StartMonitoring()
 		{
+			explorerShell.HideTaskbar();
+
 			if (Context.SecurityBypassed)
 			{
 				Logger.Info("Security monitoring disabled (open mode).");
@@ -123,6 +125,7 @@ namespace SafeExamBrowser.Client.Responsibilities
 		private void StopMonitoring()
 		{
 			DisableKioskMonitoring();
+			explorerShell.RestoreTaskbar();
 		}
 
 		private void EnableKioskMonitoring()

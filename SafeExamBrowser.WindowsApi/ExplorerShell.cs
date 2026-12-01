@@ -11,6 +11,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Threading;
 using SafeExamBrowser.Logging.Contracts;
 using SafeExamBrowser.WindowsApi.Contracts;
@@ -20,6 +21,15 @@ namespace SafeExamBrowser.WindowsApi
 {
 	public class ExplorerShell : IExplorerShell
 	{
+		private const int SW_HIDE = 0;
+		private const int SW_SHOW = 5;
+
+		[DllImport("user32.dll")]
+		private static extern IntPtr FindWindow(string lpClassName, string lpWindowName);
+
+		[DllImport("user32.dll")]
+		private static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+
 		private ILogger logger;
 		private INativeMethods nativeMethods;
 		private IList<Window> minimizedWindows = new List<Window>();
@@ -29,6 +39,40 @@ namespace SafeExamBrowser.WindowsApi
 			this.logger = logger;
 			this.nativeMethods = nativeMethods;
 			this.minimizedWindows = new List<Window>();
+		}
+
+		public void HideTaskbar()
+		{
+			var taskbar = FindWindow("Shell_TrayWnd", null);
+			var startButton = FindWindow("Button", "Start");
+
+			if (taskbar != IntPtr.Zero)
+			{
+				ShowWindow(taskbar, SW_HIDE);
+				logger.Info("Windows taskbar hidden.");
+			}
+
+			if (startButton != IntPtr.Zero)
+			{
+				ShowWindow(startButton, SW_HIDE);
+			}
+		}
+
+		public void RestoreTaskbar()
+		{
+			var taskbar = FindWindow("Shell_TrayWnd", null);
+			var startButton = FindWindow("Button", "Start");
+
+			if (taskbar != IntPtr.Zero)
+			{
+				ShowWindow(taskbar, SW_SHOW);
+				logger.Info("Windows taskbar restored.");
+			}
+
+			if (startButton != IntPtr.Zero)
+			{
+				ShowWindow(startButton, SW_SHOW);
+			}
 		}
 
 		public void HideAllWindows()

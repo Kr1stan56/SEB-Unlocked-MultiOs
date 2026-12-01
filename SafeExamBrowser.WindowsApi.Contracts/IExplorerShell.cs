@@ -19,6 +19,16 @@ namespace SafeExamBrowser.WindowsApi.Contracts
 		void HideAllWindows();
 
 		/// <summary>
+		/// Hides the Windows taskbar without terminating the explorer shell.
+		/// </summary>
+		void HideTaskbar();
+
+		/// <summary>
+		/// Restores the Windows taskbar visibility.
+		/// </summary>
+		void RestoreTaskbar();
+
+		/// <summary>
 		/// Restores all previously hidden windows. The explorer shell needs to be running in order to execute this operation!
 		/// </summary>
 		void RestoreAllWindows();
