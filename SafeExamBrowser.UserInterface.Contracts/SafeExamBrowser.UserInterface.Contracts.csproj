@@ -93,6 +93,7 @@
     <Compile Include="Shell\ITaskbarActivator.cs" />
     <Compile Include="Shell\ITaskview.cs" />
     <Compile Include="Shell\ITaskviewActivator.cs" />
+    <Compile Include="Shell\IPanicButtonActivator.cs" />
     <Compile Include="Shell\ITerminationActivator.cs" />
     <Compile Include="Shell\Location.cs" />
     <Compile Include="Windows\Data\CredentialsDialogPurpose.cs" />

@@ -129,7 +129,19 @@ namespace SafeExamBrowser.Client.Responsibilities
 			var hasQuitPassword = !string.IsNullOrWhiteSpace(Settings.Security.QuitPasswordHash);
 			var hasUrl = !string.IsNullOrWhiteSpace(Settings.Security.ReconfigurationUrl);
 
-			allow = Settings.ConfigurationMode == ConfigurationMode.ConfigureClient || Settings.Security.AllowReconfiguration;
+			if (Context.SecurityBypassed)
+			{
+				allow = Settings.ConfigurationMode == ConfigurationMode.ConfigureClient || Settings.Security.AllowReconfiguration;
+			}
+			else
+			{
+				allow = Settings.ConfigurationMode == ConfigurationMode.ConfigureClient || Settings.Security.AllowReconfiguration;
+
+				if (allow && hasQuitPassword)
+				{
+					allow = hasUrl && url.Equals(Settings.Security.ReconfigurationUrl, System.StringComparison.OrdinalIgnoreCase);
+				}
+			}
 
 			return allow;
 		}

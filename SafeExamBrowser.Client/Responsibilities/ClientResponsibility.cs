@@ -143,10 +143,22 @@ namespace SafeExamBrowser.Client.Responsibilities
 				if (result.Canceled)
 				{
 					Logger.Info("The lock screen has been canceled automatically.");
+					unlocked = true;
 				}
-
-				Logger.Info("Allowing user to resume session.");
-				unlocked = true;
+				else if (Context.SecurityBypassed)
+				{
+					Logger.Info("Security bypassed, allowing user to resume session.");
+					unlocked = true;
+				}
+				else if (IsValidQuitPassword(result.Password))
+				{
+					Logger.Info("Correct quit password entered, unlocking.");
+					unlocked = true;
+				}
+				else
+				{
+					Logger.Warn("Invalid quit password, lock screen remains active.");
+				}
 			}
 
 			return result;

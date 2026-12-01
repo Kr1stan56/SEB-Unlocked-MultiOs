@@ -88,6 +88,12 @@ namespace SafeExamBrowser.Client
 		internal bool QuitPasswordValidated { get; set; }
 
 		/// <summary>
+		/// When true, security checks are bypassed (open mode). When false, full kiosk security is active.
+		/// Toggled by the panic button (Ctrl+P).
+		/// </summary>
+		internal bool SecurityBypassed { get; set; } = true;
+
+		/// <summary>
 		/// The client responsibilities.
 		/// </summary>
 		internal IResponsibilityCollection<ClientTask> Responsibilities { get; set; }

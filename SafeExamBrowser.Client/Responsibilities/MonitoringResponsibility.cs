@@ -20,6 +20,7 @@ using SafeExamBrowser.Monitoring.Contracts.System.Events;
 using SafeExamBrowser.UserInterface.Contracts.Shell;
 using SafeExamBrowser.UserInterface.Contracts.Windows.Data;
 using SafeExamBrowser.WindowsApi.Contracts;
+using System.Threading.Tasks;
 
 namespace SafeExamBrowser.Client.Responsibilities
 {
@@ -84,6 +85,11 @@ namespace SafeExamBrowser.Client.Responsibilities
 			sentinel.EaseOfAccessChanged -= Sentinel_EaseOfAccessChanged;
 			sentinel.SessionChanged -= Sentinel_SessionChanged;
 			sentinel.StickyKeysChanged -= Sentinel_StickyKeysChanged;
+
+			foreach (var activator in Context.Activators.OfType<IPanicButtonActivator>())
+			{
+				activator.Activated -= PanicButton_Activated;
+			}
 		}
 
 		private void RegisterEvents()
@@ -95,16 +101,62 @@ namespace SafeExamBrowser.Client.Responsibilities
 			sentinel.EaseOfAccessChanged += Sentinel_EaseOfAccessChanged;
 			sentinel.SessionChanged += Sentinel_SessionChanged;
 			sentinel.StickyKeysChanged += Sentinel_StickyKeysChanged;
+
+			foreach (var activator in Context.Activators.OfType<IPanicButtonActivator>())
+			{
+				activator.Activated += PanicButton_Activated;
+			}
 		}
 
 		private void StartMonitoring()
 		{
-			Logger.Info("Security monitoring disabled.");
+			if (Context.SecurityBypassed)
+			{
+				Logger.Info("Security monitoring disabled (open mode).");
+			}
+			else
+			{
+				EnableKioskMonitoring();
+			}
 		}
 
 		private void StopMonitoring()
 		{
+			DisableKioskMonitoring();
+		}
+
+		private void EnableKioskMonitoring()
+		{
+			Logger.Info("Enabling kiosk security monitoring...");
+			sentinel.StartMonitoringCursors();
+			sentinel.StartMonitoringEaseOfAccess();
+			sentinel.StartMonitoringStickyKeys();
+			sentinel.StartMonitoringSystemEvents();
+			Logger.Info("Kiosk security monitoring enabled.");
+		}
+
+		private void DisableKioskMonitoring()
+		{
+			Logger.Info("Disabling kiosk security monitoring...");
 			sentinel.StopMonitoring();
+			Logger.Info("Kiosk security monitoring disabled.");
+		}
+
+		private void PanicButton_Activated()
+		{
+			var wasOpen = Context.SecurityBypassed;
+			Context.SecurityBypassed = !wasOpen;
+
+			if (wasOpen)
+			{
+				Logger.Warn("*** PANIC BUTTON: Switching to KIOSK MODE ***");
+				EnableKioskMonitoring();
+			}
+			else
+			{
+				Logger.Info("*** PANIC BUTTON: Switching to OPEN MODE ***");
+				DisableKioskMonitoring();
+			}
 		}
 
 		private void ApplicationMonitor_ExplorerStarted()

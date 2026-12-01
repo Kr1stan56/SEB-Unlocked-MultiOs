@@ -131,15 +131,24 @@ namespace SafeExamBrowser.Client.Responsibilities
 
 		private bool TryInitiateShutdown()
 		{
-			var initiateShutdown = TryConfirmShutdown();
-			var success = false;
+			var hasQuitPassword = !string.IsNullOrWhiteSpace(Settings.Security.QuitPasswordHash);
+			var initiateShutdown = false;
+
+			if (!Context.SecurityBypassed && hasQuitPassword)
+			{
+				initiateShutdown = Context.QuitPasswordValidated || TryValidateQuitPassword();
+			}
+			else
+			{
+				initiateShutdown = TryConfirmShutdown();
+			}
 
 			if (initiateShutdown)
 			{
-				success = TryRequestShutdown();
+				return TryRequestShutdown();
 			}
 
-			return success;
+			return false;
 		}
 
 		private bool TryConfirmShutdown()
