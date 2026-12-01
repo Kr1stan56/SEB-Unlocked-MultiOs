@@ -1,29 +1,68 @@
-# Safe Exam Browser, Version 3.x
+# SEB Browser - Modified Safe Exam Browser
 
-Refactored version of Safe Exam Browser for Windows with Chromium as integrated browser engine.
+Modified version of Safe Exam Browser (Windows 3.10.3 / macOS 3.7.2) with all security restrictions removed. Works as a normal Chromium-based browser.
 
-## Requirements
+## Features
 
-> [!NOTE]  
-> Starting with version 3.8.0, Safe Exam Browser for Windows requires a minimum operating system version of **Windows 10 version 1803**.
+### Windows
 
-Safe Exam Browser for Windows requires the prerequisites listed below in order to work correctly. These are automatically installed with the setup bundle and need only be manually installed when using the MSI packages.
+- **Open Mode by default** - SEB starts without any security restrictions, all applications keep running (Discord, etc.)
+- **Panic Button (Ctrl+P)** - Toggle between open mode and kiosk mode at any time
+  - Open mode: no security, full access to desktop and applications
+  - Kiosk mode: taskbar hidden, keyboard interceptor active, security monitoring enabled
+- **No application termination** - Discord and other apps are NOT killed on startup
+- **No blacklist enforcement** - Running applications are not checked against blacklists in open mode
+- **No quit password** - Exit SEB freely without entering a password
+- **No URL filtering** - All URLs are allowed
+- **No lock screen** - Security events don't trigger lock screens in open mode
+- **Taskbar management** - Windows taskbar is hidden on SEB start, restored on exit
+- **Virtual desktop blocking** - Touchpad gestures for desktop switching are disabled in kiosk mode
+- **Win key blocked in kiosk** - Windows key and Alt+Tab blocked only in kiosk mode
+- **Desktop shortcut** - "SEB Browser" shortcut on desktop
 
-* .NET Framework 4.8 Runtime: https://dotnet.microsoft.com/download/dotnet-framework/net48
-* Visual C++ 2015-2022 Redistributable: https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist
+### macOS (Source Only - Build on Mac with Xcode)
 
-## Project Status
+- **Kiosk mode disabled** - No fullscreen lockdown, no dock/menubar hiding
+- **Screen covering disabled** - No overlay windows blocking the desktop
+- **Process watcher disabled** - No monitoring/killing of other applications
+- **Window watcher disabled** - No window-level enforcement
+- **System monitoring disabled** - No monitoring of system events
+- **Screen capture allowed** - Screen capture agent is not killed
+- **Speech input allowed** - Dictation is not disabled
+- **Display mirroring allowed** - External displays work normally
+- **Pasteboard/clipboard normal** - System clipboard works normally
+- **AAC (Assessment Mode) bypassed** - Apple's Automatic Assessment Configuration is skipped
+- **URL filter disabled** - All URLs are allowed
+- **Right-click enabled** - Context menu always works
+- **No quit password** - Exit without password
+- **No SEB version check** - Any SEB version allowed
+- **No lock screen** - Lock screen never triggered
 
-> [!WARNING]
-> **The builds linked below are for testing purposes only.** They may be unstable and should thus _never_ be used in a production environment! Always use the latest, official release version of SEB.
+## Requirements (Windows)
 
-| Aspect            | Status                                                                                                                | Details                                                         |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| Development Build | ![Development Build Status](https://sebdev.ethz.ch/api/projects/status/kq78qrjtnpk82ti0?svg=true)                     | https://sebdev.ethz.ch/project/appveyor/seb-win-refactoring     |
-| Test Build        | ![Test Build Status](https://ci.appveyor.com/api/projects/status/a56akt9r174570m7?svg=true)                           | https://ci.appveyor.com/project/dbuechel/seb-win-refactoring    |
-| Test Run          | ![AppVeyor Tests](https://img.shields.io/appveyor/tests/dbuechel/seb-win-refactoring?logo=appveyor&logoColor=%23ccc)  | https://ci.appveyor.com/project/dbuechel/seb-win-refactoring    |
-| Code Coverage     | ![Code Coverage](https://codecov.io/gh/SafeExamBrowser/seb-win-refactoring/branch/master/graph/badge.svg)             | https://codecov.io/gh/SafeExamBrowser/seb-win-refactoring       |
-| Issue Status      | ![GitHub Issues](https://img.shields.io/github/issues/safeexambrowser/seb-win-refactoring?logo=github)                | https://github.com/SafeExamBrowser/seb-win-refactoring/issues   |
-| Downloads         | ![GitHub All Releases](https://img.shields.io/github/downloads/safeexambrowser/seb-win-refactoring/total?logo=github) | https://github.com/SafeExamBrowser/seb-win-refactoring/releases |
-| Development       | ![GitHub Last Commit](https://img.shields.io/github/last-commit/safeexambrowser/seb-win-refactoring?logo=github)      | n/a                                                             |
-| Repository Size   | ![GitHub Repo Size](https://img.shields.io/github/repo-size/safeexambrowser/seb-win-refactoring?logo=github)          | n/a                                                             |
+* Windows 10 version 1803 or later
+* .NET Framework 4.8 Runtime
+* Visual C++ 2015-2022 Redistributable
+
+## Usage
+
+### Windows
+1. Download the Windows release ZIP
+2. Extract and run `SafeExamBrowser.exe`
+3. SEB starts in open mode (normal browser)
+4. Press **Ctrl+P** to toggle kiosk mode
+
+### macOS
+1. Download the macOS source ZIP
+2. Open in Xcode on a Mac
+3. Build and run
+
+## Building from Source
+
+### Windows
+- Visual Studio 2022 with .NET Framework 4.8
+- Open `SafeExamBrowser.sln` and build
+
+### macOS
+- Xcode on macOS
+- Open the `.xcodeproj` file and build

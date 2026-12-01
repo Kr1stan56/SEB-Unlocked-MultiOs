@@ -25,11 +25,17 @@ namespace SafeExamBrowser.WindowsApi
 		private const int SW_HIDE = 0;
 		private const int SW_SHOW = 5;
 
+		private static readonly IntPtr HWND_BROADCAST = new IntPtr(0xFFFF);
+		private const int WM_SETTINGCHANGE = 0x001A;
+
 		[DllImport("user32.dll")]
 		private static extern IntPtr FindWindow(string lpClassName, string lpWindowName);
 
 		[DllImport("user32.dll")]
 		private static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+
+		[DllImport("user32.dll", CharSet = CharSet.Auto)]
+		private static extern IntPtr SendMessageTimeout(IntPtr hWnd, int Msg, IntPtr wParam, string lParam, int fuFlags, int uTimeout, out IntPtr lpdwResult);
 
 		private const string TOUCHPAD_REG_KEY = @"Software\Microsoft\Windows\CurrentVersion\PrecisionTouchPad";
 		private ILogger logger;
@@ -200,6 +206,8 @@ namespace SafeExamBrowser.WindowsApi
 						logger.Info("Disabled touchpad virtual desktop switching gestures.");
 					}
 				}
+
+				BroadcastSettingChange();
 			}
 			catch (Exception e)
 			{
@@ -236,10 +244,26 @@ namespace SafeExamBrowser.WindowsApi
 						logger.Info("Restored touchpad virtual desktop switching gestures.");
 					}
 				}
+
+				BroadcastSettingChange();
 			}
 			catch (Exception e)
 			{
 				logger.Warn($"Could not restore touchpad gestures: {e.Message}");
+			}
+		}
+
+		private void BroadcastSettingChange()
+		{
+			try
+			{
+				IntPtr result;
+				SendMessageTimeout(HWND_BROADCAST, WM_SETTINGCHANGE, IntPtr.Zero, null, 0x0002, 1000, out result);
+				logger.Info("Broadcast settings change notification.");
+			}
+			catch (Exception e)
+			{
+				logger.Warn($"Could not broadcast settings change: {e.Message}");
 			}
 		}
 
