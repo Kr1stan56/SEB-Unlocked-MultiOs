@@ -16,6 +16,7 @@ using SafeExamBrowser.Communication.Contracts.Proxies;
 using SafeExamBrowser.Configuration.Contracts;
 using SafeExamBrowser.Configuration.Contracts.Cryptography;
 using SafeExamBrowser.Configuration.Contracts.Integrity;
+using SafeExamBrowser.Monitoring.Contracts.Keyboard;
 using SafeExamBrowser.Core.Contracts.ResponsibilityModel;
 using SafeExamBrowser.Proctoring.Contracts;
 using SafeExamBrowser.Server.Contracts;
@@ -86,6 +87,11 @@ namespace SafeExamBrowser.Client
 		/// Indicates that the user already provided the correct quit password.
 		/// </summary>
 		internal bool QuitPasswordValidated { get; set; }
+
+		/// <summary>
+		/// The keyboard interceptor used to block key combinations in kiosk mode.
+		/// </summary>
+		internal IKeyboardInterceptor KeyboardInterceptor { get; set; }
 
 		/// <summary>
 		/// When true, security checks are bypassed (open mode). When false, full kiosk security is active.

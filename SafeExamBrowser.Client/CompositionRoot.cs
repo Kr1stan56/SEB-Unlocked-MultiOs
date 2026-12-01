@@ -134,6 +134,27 @@ namespace SafeExamBrowser.Client
 			var responsibilities = BuildResponsibilities(coordinator, displayMonitor, explorerShell, runtimeProxy, sentinel, shutdown);
 
 			context.HashAlgorithm = new HashAlgorithm();
+			var kioskKeyboardSettings = new Settings.Monitoring.KeyboardSettings
+			{
+				AllowCtrlC = true,
+				AllowCtrlV = true,
+				AllowCtrlX = true,
+				AllowEsc = true,
+				AllowF1 = true,
+				AllowF2 = true,
+				AllowF3 = true,
+				AllowF4 = true,
+				AllowF5 = true,
+				AllowF6 = true,
+				AllowF7 = true,
+				AllowF8 = true,
+				AllowF9 = true,
+				AllowF10 = true,
+				AllowF11 = true,
+				AllowF12 = true,
+				AllowPrintScreen = true
+			};
+			context.KeyboardInterceptor = new KeyboardInterceptor(ModuleLogger(nameof(KeyboardInterceptor)), nativeMethods, kioskKeyboardSettings);
 			context.MessageBox = messageBox;
 			context.Responsibilities = responsibilities;
 			context.Runtime = runtimeProxy;

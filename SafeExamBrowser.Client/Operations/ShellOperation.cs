@@ -128,6 +128,11 @@ namespace SafeExamBrowser.Client.Operations
 					taskbar.Register(taskbarActivator);
 					taskbarActivator.Start();
 				}
+
+				if (activator is IPanicButtonActivator panicButtonActivator)
+				{
+					panicButtonActivator.Start();
+				}
 			}
 		}
 

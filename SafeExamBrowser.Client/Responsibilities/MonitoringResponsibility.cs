@@ -153,11 +153,15 @@ namespace SafeExamBrowser.Client.Responsibilities
 			if (wasOpen)
 			{
 				Logger.Warn("*** PANIC BUTTON: Switching to KIOSK MODE ***");
+				explorerShell.HideTaskbar();
+				Context.KeyboardInterceptor?.Start();
 				EnableKioskMonitoring();
 			}
 			else
 			{
 				Logger.Info("*** PANIC BUTTON: Switching to OPEN MODE ***");
+				Context.KeyboardInterceptor?.Stop();
+				explorerShell.RestoreTaskbar();
 				DisableKioskMonitoring();
 			}
 		}
@@ -192,6 +196,7 @@ namespace SafeExamBrowser.Client.Responsibilities
 
 		private void DisplayMonitor_DisplaySettingsChanged()
 		{
+			if (Context.SecurityBypassed) return;
 			Logger.Info("Re-initializing working area...");
 			displayMonitor.InitializePrimaryDisplay(Settings.UserInterface.Taskbar.EnableTaskbar ? taskbar.GetAbsoluteHeight() : 0);
 
@@ -228,6 +233,7 @@ namespace SafeExamBrowser.Client.Responsibilities
 
 		private void Sentinel_CursorChanged(SentinelEventArgs args)
 		{
+			if (Context.SecurityBypassed) { args.Allow = true; return; }
 			if (coordinator.RequestSessionLock())
 			{
 				var message = text.Get(TextKey.LockScreen_CursorMessage);
@@ -260,6 +266,7 @@ namespace SafeExamBrowser.Client.Responsibilities
 
 		private void Sentinel_EaseOfAccessChanged(SentinelEventArgs args)
 		{
+			if (Context.SecurityBypassed) { args.Allow = true; return; }
 			if (coordinator.RequestSessionLock())
 			{
 				var message = text.Get(TextKey.LockScreen_EaseOfAccessMessage);
@@ -292,7 +299,7 @@ namespace SafeExamBrowser.Client.Responsibilities
 
 		private void Sentinel_SessionChanged(SessionSwitchReason reason)
 		{
-
+			if (Context.SecurityBypassed) return;
 			var allowed = !Settings.Service.IgnoreService && (!Settings.Service.DisableUserLock || !Settings.Service.DisableUserSwitch);
 			var disabled = Settings.Security.DisableSessionChangeLockScreen;
 			var ignore = Settings.Service.IgnoreService && (reason == SessionSwitchReason.SessionLock || reason == SessionSwitchReason.SessionUnlock);
@@ -339,6 +346,7 @@ namespace SafeExamBrowser.Client.Responsibilities
 
 		private void Sentinel_StickyKeysChanged(SentinelEventArgs args)
 		{
+			if (Context.SecurityBypassed) { args.Allow = true; return; }
 			if (coordinator.RequestSessionLock())
 			{
 				var message = text.Get(TextKey.LockScreen_StickyKeysMessage);
