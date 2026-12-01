@@ -80,6 +80,11 @@ Modified version of Safe Exam Browser (Windows 3.10.3 / macOS 3.7.2 / Linux 0.6.
 3. SEB starts in open mode (normal browser)
 4. Press **Ctrl+P** to toggle kiosk mode
 
+#### Optional: Register SEB Protocol Handler (Windows)
+Run `register-seb-protocol.bat` to register `seb://` and `sebs://` links and `.seb` file associations. This redirects exam links from the original SEB to this modified version. The script auto-detects the SEB path - works on any Windows system regardless of install location. No admin rights needed (uses HKCU registry).
+
+To undo: run `unregister-seb-protocol.bat`
+
 ### macOS
 1. Download the macOS source ZIP
 2. Open in Xcode on a Mac
